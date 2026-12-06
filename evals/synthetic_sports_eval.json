@@ -1,0 +1,149 @@
+{
+  "reference_time": "2026-12-06T12:00:00Z",
+  "policy": {
+    "allowed_domains": ["stats.example.org", "league.example.com"],
+    "max_age_hours": 48
+  },
+  "registry": [
+    {"entity_id": "nfl:qb-101", "canonical_name": "Jordan Vance", "team": "SEA", "aliases": ["J. Vance"]},
+    {"entity_id": "nfl:rb-204", "canonical_name": "Marcus Reid", "team": "DET", "aliases": ["M. Reid"]},
+    {"entity_id": "nfl:wr-309", "canonical_name": "Devon Cole", "team": "BUF", "aliases": ["D. Cole"]}
+  ],
+  "judge_reject_ids": ["claim-08"],
+  "cases": [
+    {
+      "claim_id": "claim-01",
+      "expected_pass": true,
+      "text": "Jordan Vance threw for 742 yards across his last 3 games (247.3 ypg).",
+      "entity_id": "nfl:qb-101",
+      "entity_name": "Jordan Vance",
+      "evidence": [
+        {
+          "source_url": "https://stats.example.org/nfl/players/qb-101/gamelog",
+          "published_at": "2026-12-05T22:00:00Z",
+          "snippet": "Last 3 games passing yards: 260, 238, 244.",
+          "entity_id": "nfl:qb-101"
+        }
+      ],
+      "arithmetic": [
+        {"op": "sum", "operands": [260, 238, 244], "claimed_value": 742, "tolerance": 0.01},
+        {"op": "avg", "operands": [260, 238, 244], "claimed_value": 247.33, "tolerance": 0.05}
+      ]
+    },
+    {
+      "claim_id": "claim-02",
+      "expected_pass": true,
+      "text": "Marcus Reid converted 66.7% of his red-zone carries (8 of 12).",
+      "entity_id": "nfl:rb-204",
+      "entity_name": "M. Reid",
+      "evidence": [
+        {
+          "source_url": "https://league.example.com/boxscore/week13",
+          "published_at": "2026-12-06T03:00:00Z",
+          "snippet": "Reid red-zone rushing: 8 conversions on 12 attempts.",
+          "entity_id": "nfl:rb-204"
+        }
+      ],
+      "arithmetic": [
+        {"op": "pct", "operands": [8, 12], "claimed_value": 66.67, "tolerance": 0.05}
+      ]
+    },
+    {
+      "claim_id": "claim-03",
+      "expected_pass": false,
+      "expected_failure_prefix": "provenance",
+      "text": "Devon Cole practiced in full on Friday.",
+      "entity_id": "nfl:wr-309",
+      "entity_name": "Devon Cole",
+      "evidence": [],
+      "arithmetic": []
+    },
+    {
+      "claim_id": "claim-04",
+      "expected_pass": false,
+      "expected_failure_prefix": "provenance",
+      "text": "Devon Cole is expected to play 90% of snaps.",
+      "entity_id": "nfl:wr-309",
+      "entity_name": "Devon Cole",
+      "evidence": [
+        {
+          "source_url": "https://unverified-rumors.invalid/post/99",
+          "published_at": "2026-12-06T09:00:00Z",
+          "snippet": "Rumor says Cole plays 90% of snaps.",
+          "entity_id": "nfl:wr-309"
+        }
+      ],
+      "arithmetic": []
+    },
+    {
+      "claim_id": "claim-05",
+      "expected_pass": false,
+      "expected_failure_prefix": "freshness",
+      "text": "Marcus Reid was limited in practice.",
+      "entity_id": "nfl:rb-204",
+      "entity_name": "Marcus Reid",
+      "evidence": [
+        {
+          "source_url": "https://league.example.com/injury-report/old",
+          "published_at": "2026-12-01T12:00:00Z",
+          "snippet": "Reid listed as limited on Tuesday.",
+          "entity_id": "nfl:rb-204"
+        }
+      ],
+      "arithmetic": []
+    },
+    {
+      "claim_id": "claim-06",
+      "expected_pass": false,
+      "expected_failure_prefix": "identity",
+      "text": "Marcus Reid caught 9 passes for 112 yards.",
+      "entity_id": "nfl:rb-204",
+      "entity_name": "Marcus Reid",
+      "evidence": [
+        {
+          "source_url": "https://stats.example.org/nfl/players/wr-309/gamelog",
+          "published_at": "2026-12-06T01:00:00Z",
+          "snippet": "Devon Cole: 9 rec, 112 yds.",
+          "entity_id": "nfl:wr-309"
+        }
+      ],
+      "arithmetic": []
+    },
+    {
+      "claim_id": "claim-07",
+      "expected_pass": false,
+      "expected_failure_prefix": "arithmetic",
+      "text": "Jordan Vance totaled 800 passing yards over his last 3 games.",
+      "entity_id": "nfl:qb-101",
+      "entity_name": "Jordan Vance",
+      "evidence": [
+        {
+          "source_url": "https://stats.example.org/nfl/players/qb-101/gamelog",
+          "published_at": "2026-12-05T22:00:00Z",
+          "snippet": "Last 3 games passing yards: 260, 238, 244.",
+          "entity_id": "nfl:qb-101"
+        }
+      ],
+      "arithmetic": [
+        {"op": "sum", "operands": [260, 238, 244], "claimed_value": 800, "tolerance": 0.01}
+      ]
+    },
+    {
+      "claim_id": "claim-08",
+      "expected_pass": false,
+      "expected_failure_prefix": "judge",
+      "text": "Devon Cole is guaranteed to score two touchdowns this week.",
+      "entity_id": "nfl:wr-309",
+      "entity_name": "Devon Cole",
+      "evidence": [
+        {
+          "source_url": "https://stats.example.org/nfl/players/wr-309/gamelog",
+          "published_at": "2026-12-06T02:00:00Z",
+          "snippet": "Cole scored 2 TDs in Week 12.",
+          "entity_id": "nfl:wr-309"
+        }
+      ],
+      "arithmetic": []
+    }
+  ]
+}
