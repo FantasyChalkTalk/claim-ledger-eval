@@ -26,6 +26,10 @@ Run the unit test suite:
 python3 -m unittest discover -s tests -v
 ```
 
+## Production Use
+
+Originally built for [Fantasy Chalk Talk](https://fantasychalktalk.com) to deterministically audit sports research claims, dates, entities, and arithmetic before publication.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
