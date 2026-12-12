@@ -23,10 +23,42 @@ class AlwaysPassJudge:
 
 
 class ClaimLedgerTest(unittest.TestCase):
+    def test_each_citation_must_identify_the_player_before_judging(self):
+        policy = VerificationPolicy(allowed_domains=("stats.example.org",))
+        registry = {"p1": EntityRecord("p1", "Alex Mercer", aliases=("A. Mercer",))}
+        reference = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+        box = ("https://stats.example.org/box/1", "2026-12-06T10:00:00Z", "Mercer scored.")
+        first = Evidence(*box, entity_id="p1")
+        for second, valid in [
+            (Evidence(*box), False),
+            (Evidence(*box, "  "), False),
+            (Evidence(*box, "p2"), False),
+            (first, True),
+        ]:
+            with self.subTest(second_id=second.entity_id):
+                judge = AlwaysPassJudge()
+                claim = Claim("c1", "Mercer scored.", "p1", "A. Mercer", (first, second))
+                result = verify_claim(claim, policy, registry, reference, judge=judge)
+                self.assertEqual(result.passed, valid)
+                self.assertEqual(judge.called, valid)
+                if not valid:
+                    self.assertTrue(result.failures[0].startswith("identity[1]"))
+
+    def test_registry_key_cannot_mask_a_different_player(self):
+        policy = VerificationPolicy(allowed_domains=("stats.example.org",))
+        registry = {"p1": EntityRecord("p2", "Alex Mercer")}
+        evidence = Evidence("https://stats.example.org/box/1", "2026-12-06T10:00:00Z", "Mercer scored.", "p1")
+        claim = Claim("c1", "Mercer scored.", "p1", "Alex Mercer", (evidence,))
+        judge = AlwaysPassJudge()
+        result = verify_claim(claim, policy, registry, datetime(2026, 12, 6, 12, tzinfo=timezone.utc), judge)
+        self.assertFalse(result.passed)
+        self.assertTrue(result.failures[0].startswith("identity"))
+        self.assertFalse(judge.called)
+
     def test_synthetic_sports_eval_suite(self):
         eval_path = Path(__file__).resolve().parent.parent / "evals" / "synthetic_sports_eval.json"
         total, failed, mismatches = run_eval_file(eval_path)
-        self.assertGreaterEqual(total, 8)
+        self.assertGreaterEqual(total, 9)
         self.assertEqual(failed, 0, f"Unexpected mismatches: {mismatches}")
 
     def test_judge_never_called_when_deterministic_checks_fail(self):

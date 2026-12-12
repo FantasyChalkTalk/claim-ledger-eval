@@ -26,9 +26,29 @@ Run the unit test suite:
 python3 -m unittest discover -s tests -v
 ```
 
-## Production Use
+## A name alone can match two players
 
-Originally built for [Fantasy Chalk Talk](https://fantasychalktalk.com) to deterministically audit sports research claims, dates, entities, and arithmetic before publication.
+At [Fantasy Chalk Talk](https://fantasychalktalk.com), we want to know which
+Reid returned to practice before we recommend a lineup change. We accept a
+registered alias like `M. Reid`, but we require the same `entity_id` on the
+claim, its registry record and **each** citation.
+
+For example, this citation identifies the player in the synthetic roster.
+
+```json
+{
+  "source_url": "https://league.example.com/practice/week13",
+  "published_at": "2026-12-06T10:30:00Z",
+  "snippet": "Reid returned to practice.",
+  "entity_id": "nfl:rb-204"
+}
+```
+
+The last case in the sample suite (`claim-09`) leaves out the ID. The
+verifier reports `identity[0]: missing evidence entity_id` before calling the
+judge. If you have older ledgers, populate this field from the source record.
+Leave a citation unidentified when the source is ambiguous so the claim fails
+review.
 
 ## License
 

@@ -144,6 +144,21 @@
         }
       ],
       "arithmetic": []
+    },
+    {
+      "claim_id": "claim-09",
+      "expected_pass": false,
+      "expected_failure_prefix": "identity[0]",
+      "text": "Marcus Reid returned to practice.",
+      "entity_id": "nfl:rb-204",
+      "entity_name": "Marcus Reid",
+      "evidence": [
+        {
+          "source_url": "https://league.example.com/practice/week13",
+          "published_at": "2026-12-06T10:30:00Z",
+          "snippet": "Reid returned to practice."
+        }
+      ]
     }
   ]
 }

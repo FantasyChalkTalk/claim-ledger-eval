@@ -124,9 +124,13 @@ def check_freshness(claim: Claim, policy: VerificationPolicy, reference_time: da
 
 
 def check_entity_identity(claim: Claim, registry: dict[str, EntityRecord]) -> list[str]:
+    if not isinstance(claim.entity_id, str) or not claim.entity_id.strip():
+        return ["identity: missing or invalid claim entity_id"]
     record = registry.get(claim.entity_id)
     if record is None:
         return [f"identity: unknown entity_id '{claim.entity_id}'"]
+    if record.entity_id != claim.entity_id:
+        return [f"identity: registry record '{record.entity_id}' does not match key '{claim.entity_id}'"]
     valid_names = {record.canonical_name.lower(), *(a.lower() for a in record.aliases)}
     failures: list[str] = []
     if claim.entity_name.lower() not in valid_names:
@@ -134,7 +138,9 @@ def check_entity_identity(claim: Claim, registry: dict[str, EntityRecord]) -> li
             f"identity: entity_name '{claim.entity_name}' does not match canonical '{record.canonical_name}'"
         )
     for idx, ev in enumerate(claim.evidence):
-        if ev.entity_id and ev.entity_id != claim.entity_id:
+        if not isinstance(ev.entity_id, str) or not ev.entity_id.strip():
+            failures.append(f"identity[{idx}]: missing evidence entity_id")
+        elif ev.entity_id != claim.entity_id:
             failures.append(
                 f"identity[{idx}]: evidence entity_id '{ev.entity_id}' != claim entity_id '{claim.entity_id}'"
             )
